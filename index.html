@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Λέξεις – Griechisch und Deutsch lernen</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#17204a;--mute:#5d6690;--es:#c8342b;--en:#2446c7;--sun:#ffc43d}
+@media(prefers-color-scheme:dark){:root{--bg:#121735;--card:#1d244b;--ink:#eef0ff;--mute:#a7aed6;--es:#ff8278;--en:#90a8ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+header,main{max-width:680px;margin:auto;padding:16px}
+h1{margin:0;font-size:2rem;font-weight:800}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:2px solid transparent;border-radius:10px;padding:8px 14px}
+button{cursor:pointer;font-weight:600}
+button:focus-visible,input:focus,textarea:focus{outline:3px solid var(--sun)}
+button.on{background:var(--ink);color:var(--bg)}
+input,textarea{border-color:#8884;min-width:0;flex:1}
+textarea{width:100%;min-height:110px}
+.flash{width:100%;min-height:260px;font-size:clamp(1.6rem,7vw,2.6rem);font-weight:800;border-radius:24px;border-bottom:10px solid currentColor;overflow-wrap:anywhere}
+.es{color:var(--es)}.de{color:var(--en)}
+small{display:block;color:var(--mute);font-size:.9rem;font-weight:400}
+.item{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;background:var(--card);padding:8px 12px;border-radius:10px;margin:6px 0}
+.item button{padding:4px 8px}
+progress{width:100%;height:14px;accent-color:var(--en)}
+</style>
+</head>
+<body>
+<header>
+<h1>Λέξεις</h1>
+<nav id="nav"></nav>
+<div class="row"><button id="dir"></button><select id="cat" aria-label="Kategorie"></select></div>
+</header>
+<main id="main" aria-live="polite"></main>
+<script>
+const seed=[["grundlagen","Γεια σου","Hallo (informell)","","",""],["grundlagen","Γεια σας","Hallo (formell)","","",""],["grundlagen","Καλημέρα","Guten Morgen","","",""],["grundlagen","Καλησπέρα","Guten Abend","","",""],["grundlagen","Καληνύχτα","Gute Nacht","","",""],["grundlagen","Αντίο","Auf Wiedersehen","","",""],["grundlagen","Τα λέμε","Bis bald","","",""],["grundlagen","Παρακαλώ","Bitte, gern geschehen","","",""],["grundlagen","Ευχαριστώ","Danke","","",""],["grundlagen","Ευχαριστώ πολύ","Vielen Dank","","",""],["grundlagen","Συγγνώμη","Entschuldigung","","",""],["grundlagen","Με συγχωρείτε","Entschuldigen Sie","","",""],["grundlagen","Ναι","Ja","","",""],["grundlagen","Όχι","Nein","","",""],["grundlagen","Εντάξει","Okay","","",""],["grundlagen","Βεβαίως","Selbstverständlich","","",""],["grundlagen","Ίσως","Vielleicht","","",""],["grundlagen","Φυσικά","Natürlich","","",""],["grundlagen","Δεν καταλαβαίνω","Ich verstehe nicht","","",""],["grundlagen","Μιλάτε αγγλικά;","Sprechen Sie Englisch?","","",""],["grundlagen","Πώς σε λένε;","Wie heißt du?","","",""],["grundlagen","Με λένε …","Ich heiße …","","",""],["grundlagen","Από πού είσαι;","Woher kommst du?","","",""],["grundlagen","Είμαι από τη Γερμανία","Ich komme aus Deutschland","","",""],["grundlagen","Χαίρω πολύ","Freut mich","","",""],["grundlagen","Τι κάνεις;","Wie geht's?","","",""],["grundlagen","Καλά, εσύ;","Gut, und dir?","","",""],["grundlagen","Πού είναι η τουαλέτα;","Wo ist die Toilette?","","",""],["grundlagen","Πόσο κάνει;","Wie viel kostet das?","","",""],["grundlagen","Βοήθεια!","Hilfe!","","",""],["redewendungen","Στην υγειά μας!","Zum Wohl!","","",""],["redewendungen","Καλή όρεξη!","Guten Appetit!","","",""],["redewendungen","Καλό ταξίδι!","Gute Reise!","","",""],["redewendungen","Καλή τύχη!","Viel Glück!","","",""],["redewendungen","Χρόνια πολλά!","Alles Gute! (Geburtstag, Feiertag)","","",""],["redewendungen","Καλά Χριστούγεννα!","Frohe Weihnachten!","","",""],["redewendungen","Καλό Πάσχα!","Frohe Ostern!","","",""],["redewendungen","Καλό απόγευμα!","Schönen Nachmittag!","","",""],["redewendungen","Καλή συνέχεια!","Weiterhin alles Gute!","","",""],["redewendungen","Δεν πειράζει","Macht nichts","","",""],["redewendungen","Κανένα πρόβλημα","Kein Problem","","",""],["redewendungen","Σιγά σιγά","Langsam, Schritt für Schritt","","",""],["redewendungen","Όλα καλά","Alles gut","","",""],["redewendungen","Έλα τώρα!","Ach komm!","","",""],["redewendungen","Τι ωραία!","Wie schön!","","",""],["redewendungen","Τι κρίμα!","Wie schade!","","",""],["redewendungen","Μπράβο!","Bravo!","","",""],["redewendungen","Ωχ!","Ups!","","",""],["redewendungen","Βρε παιδί μου","Na ja, weißt du","","",""],["redewendungen","Να σου πω","Hör mal","","",""],["redewendungen","Δεν πειράζει, θα το βρούμε","Nicht schlimm, wir finden eine Lösung","","",""],["redewendungen","Έτσι κι έτσι","So lala","","",""],["redewendungen","Ό,τι πεις","Wie du meinst","","",""],["redewendungen","Το ξέρω","Ich weiß","","",""],["redewendungen","Δεν ξέρω","Ich weiß nicht","","",""],["redewendungen","Τι εννοείς;","Was meinst du?","","",""],["redewendungen","Ξανά, παρακαλώ","Nochmal, bitte","","",""],["redewendungen","Πιο αργά, παρακαλώ","Langsamer, bitte","","",""],["essen","το νερό","das Wasser","","",""],["essen","το ψωμί","das Brot","","",""],["essen","το τυρί","der Käse","","",""],["essen","το γάλα","die Milch","","",""],["essen","το αυγό","das Ei","","",""],["essen","το κρέας","das Fleisch","","",""],["essen","το ψάρι","der Fisch","","",""],["essen","το κοτόπουλο","das Hähnchen","","",""],["essen","το ρύζι","der Reis","","",""],["essen","τα μακαρόνια","die Nudeln","","",""],["essen","η σαλάτα","der Salat","","",""],["essen","η ντομάτα","die Tomate","","",""],["essen","το αγγούρι","die Gurke","","",""],["essen","το κρεμμύδι","die Zwiebel","","",""],["essen","το σκόρδο","der Knoblauch","","",""],["essen","οι πατάτες","die Kartoffeln","","",""],["essen","το λάδι","das Öl","","",""],["essen","το αλάτι","das Salz","","",""],["essen","το πιπέρι","der Pfeffer","","",""],["essen","η ζάχαρη","der Zucker","","",""],["essen","το μέλι","der Honig","","",""],["essen","το φρούτο","die Frucht","","",""],["essen","το μήλο","der Apfel","","",""],["essen","το πορτοκάλι","die Orange","","",""],["essen","το λεμόνι","die Zitrone","","",""],["essen","το σταφύλι","die Weintraube","","",""],["essen","το καρπούζι","die Wassermelone","","",""],["essen","το κρασί","der Wein","","",""],["essen","η μπίρα","das Bier","","",""],["essen","ο καφές","der Kaffee","","",""],["essen","το τσάι","der Tee","","",""],["essen","ο χυμός","der Saft","","",""],["essen","το γλυκό","die Süßspeise","","",""],["essen","το παγωτό","das Eis","","",""],["essen","η σούπα","die Suppe","","",""],["essen","το πρωινό","das Frühstück","","",""],["essen","το μεσημεριανό","das Mittagessen","","",""],["essen","το βραδινό","das Abendessen","","",""],["essen","ο λογαριασμός","die Rechnung","","",""],["essen","ο κατάλογος","die Speisekarte","","",""],["essen","ο σερβιτόρος","der Kellner","","",""],["essen","το πιάτο","der Teller","","",""],["essen","το ποτήρι","das Glas","","",""],["essen","το μαχαίρι","das Messer","","",""],["essen","το πιρούνι","die Gabel","","",""],["essen","το κουτάλι","der Löffel","","",""],["essen","το μεζεδάκι","der Appetithappen","","",""],["essen","ο φραπές","der Eiskaffee","","",""],["essen","το τζατζίκι","der Joghurt-Gurken-Dip","","",""],["essen","η φέτα","der Feta","","",""],["essen","το σουβλάκι","der Fleischspieß","","",""],["essen","ο μουσακάς","der Moussaka","","",""],["essen","Θα ήθελα έναν καφέ","Ich hätte gern einen Kaffee","","",""],["essen","Τον λογαριασμό, παρακαλώ","Die Rechnung, bitte","","",""],["essen","Είμαι χορτοφάγος","Ich bin Vegetarier","","",""],["reise","το αεροπλάνο","das Flugzeug","","",""],["reise","το αεροδρόμιο","der Flughafen","","",""],["reise","το τρένο","der Zug","","",""],["reise","το λεωφορείο","der Bus","","",""],["reise","το πλοίο","das Schiff","","",""],["reise","το ταξί","das Taxi","","",""],["reise","το αυτοκίνητο","das Auto","","",""],["reise","ο σταθμός","der Bahnhof","","",""],["reise","η στάση","die Haltestelle","","",""],["reise","το εισιτήριο","die Fahrkarte","","",""],["reise","η βαλίτσα","der Koffer","","",""],["reise","το διαβατήριο","der Reisepass","","",""],["reise","η κράτηση","die Reservierung","","",""],["reise","το ξενοδοχείο","das Hotel","","",""],["reise","το δωμάτιο","das Zimmer","","",""],["reise","το κλειδί","der Schlüssel","","",""],["reise","ο χάρτης","die Karte","","",""],["reise","η παραλία","der Strand","","",""],["reise","η θάλασσα","das Meer","","",""],["reise","το νησί","die Insel","","",""],["reise","το βουνό","der Berg","","",""],["reise","ο δρόμος","die Straße","","",""],["reise","η πλατεία","der Platz","","",""],["reise","η εκκλησία","die Kirche","","",""],["reise","το μουσείο","das Museum","","",""],["reise","η αγορά","der Markt","","",""],["reise","το φαρμακείο","die Apotheke","","",""],["reise","η τράπεζα","die Bank","","",""],["reise","το νοσοκομείο","das Krankenhaus","","",""],["reise","η αστυνομία","die Polizei","","",""],["reise","αριστερά","links","","",""],["reise","δεξιά","rechts","","",""],["reise","ευθεία","geradeaus","","",""],["reise","κοντά","nah","","",""],["reise","μακριά","weit","","",""],["reise","εδώ","hier","","",""],["reise","εκεί","dort","","",""],["reise","Πού είναι ο σταθμός;","Wo ist der Bahnhof?","","",""],["reise","Θέλω ένα εισιτήριο για …","Ich möchte eine Fahrkarte nach …","","",""],["reise","Έχετε δωμάτιο;","Haben Sie ein Zimmer frei?","","",""],["reise","Χάθηκα","Ich habe mich verlaufen","","",""],["reise","Πόση ώρα;","Wie lange dauert es?","","",""],["familie-menschen","η οικογένεια","die Familie","","",""],["familie-menschen","η μητέρα","die Mutter","","",""],["familie-menschen","ο πατέρας","der Vater","","",""],["familie-menschen","ο γιος","der Sohn","","",""],["familie-menschen","η κόρη","die Tochter","","",""],["familie-menschen","ο αδελφός","der Bruder","","",""],["familie-menschen","η αδελφή","die Schwester","","",""],["familie-menschen","ο παππούς","der Großvater","","",""],["familie-menschen","η γιαγιά","die Großmutter","","",""],["familie-menschen","ο θείος","der Onkel","","",""],["familie-menschen","η θεία","die Tante","","",""],["familie-menschen","ο φίλος","der Freund","","",""],["familie-menschen","η φίλη","die Freundin","","",""],["familie-menschen","ο άντρας","der Mann","","",""],["familie-menschen","η γυναίκα","die Frau","","",""],["familie-menschen","το παιδί","das Kind","","",""],["familie-menschen","το μωρό","das Baby","","",""],["familie-menschen","ο γείτονας","der Nachbar","","",""],["familie-menschen","ο δάσκαλος","der Lehrer","","",""],["familie-menschen","ο γιατρός","der Arzt","","",""],["familie-menschen","ο συνάδελφος","der Kollege","","",""],["familie-menschen","ο ξένος","der Fremde","","",""],["familie-menschen","ο κύριος","der Herr","","",""],["familie-menschen","η κυρία","die Dame","","",""],["familie-menschen","ο γάμος","die Hochzeit","","",""],["familie-menschen","τα γενέθλια","der Geburtstag","","",""],["alltag-zeit","το σπίτι","das Haus","","",""],["alltag-zeit","το διαμέρισμα","die Wohnung","","",""],["alltag-zeit","η κουζίνα","die Küche","","",""],["alltag-zeit","το μπάνιο","das Badezimmer","","",""],["alltag-zeit","η πόρτα","die Tür","","",""],["alltag-zeit","το παράθυρο","das Fenster","","",""],["alltag-zeit","το τραπέζι","der Tisch","","",""],["alltag-zeit","η καρέκλα","der Stuhl","","",""],["alltag-zeit","το κρεβάτι","das Bett","","",""],["alltag-zeit","ο υπολογιστής","der Computer","","",""],["alltag-zeit","το κινητό","das Handy","","",""],["alltag-zeit","το βιβλίο","das Buch","","",""],["alltag-zeit","η δουλειά","die Arbeit","","",""],["alltag-zeit","το σχολείο","die Schule","","",""],["alltag-zeit","το μάθημα","der Unterricht","","",""],["alltag-zeit","τα χρήματα","das Geld","","",""],["alltag-zeit","το μαγαζί","das Geschäft","","",""],["alltag-zeit","τα ψώνια","der Einkauf","","",""],["alltag-zeit","ο καιρός","das Wetter","","",""],["alltag-zeit","ο ήλιος","die Sonne","","",""],["alltag-zeit","η βροχή","der Regen","","",""],["alltag-zeit","ο άνεμος","der Wind","","",""],["alltag-zeit","το χιόνι","der Schnee","","",""],["alltag-zeit","η ώρα","die Uhrzeit, Stunde","","",""],["alltag-zeit","η μέρα","der Tag","","",""],["alltag-zeit","η εβδομάδα","die Woche","","",""],["alltag-zeit","ο μήνας","der Monat","","",""],["alltag-zeit","ο χρόνος","das Jahr","","",""],["alltag-zeit","σήμερα","heute","","",""],["alltag-zeit","αύριο","morgen","","",""],["alltag-zeit","χθες","gestern","","",""],["alltag-zeit","τώρα","jetzt","","",""],["alltag-zeit","αργότερα","später","","",""],["alltag-zeit","πάντα","immer","","",""],["alltag-zeit","ποτέ","nie","","",""],["alltag-zeit","μερικές φορές","manchmal","","",""],["alltag-zeit","συχνά","oft","","",""],["alltag-zeit","νωρίς","früh","","",""],["alltag-zeit","αργά","spät","","",""],["alltag-zeit","Δευτέρα","Montag","","",""],["alltag-zeit","Τρίτη","Dienstag","","",""],["alltag-zeit","Τετάρτη","Mittwoch","","",""],["alltag-zeit","Πέμπτη","Donnerstag","","",""],["alltag-zeit","Παρασκευή","Freitag","","",""],["alltag-zeit","Σάββατο","Samstag","","",""],["alltag-zeit","Κυριακή","Sonntag","","",""],["alltag-zeit","ένα","eins","","",""],["alltag-zeit","δύο","zwei","","",""],["alltag-zeit","τρία","drei","","",""],["alltag-zeit","τέσσερα","vier","","",""],["alltag-zeit","πέντε","fünf","","",""],["alltag-zeit","δέκα","zehn","","",""],["alltag-zeit","είκοσι","zwanzig","","",""],["alltag-zeit","εκατό","hundert","","",""],["alltag-zeit","χίλια","tausend","","",""],["verben","είμαι","sein","","",""],["verben","έχω","haben","","",""],["verben","κάνω","machen, tun","","",""],["verben","πηγαίνω","gehen, fahren","","",""],["verben","έρχομαι","kommen","","",""],["verben","θέλω","wollen","","",""],["verben","μπορώ","können","","",""],["verben","ξέρω","wissen","","",""],["verben","καταλαβαίνω","verstehen","","",""],["verben","μιλάω","sprechen","","",""],["verben","λέω","sagen","","",""],["verben","ακούω","hören","","",""],["verben","βλέπω","sehen","","",""],["verben","κοιτάζω","schauen","","",""],["verben","τρώω","essen","","",""],["verben","πίνω","trinken","","",""],["verben","κοιμάμαι","schlafen","","",""],["verben","ξυπνάω","aufwachen","","",""],["verben","δουλεύω","arbeiten","","",""],["verben","μαθαίνω","lernen","","",""],["verben","διαβάζω","lesen","","",""],["verben","γράφω","schreiben","","",""],["verben","αγοράζω","kaufen","","",""],["verben","πληρώνω","bezahlen","","",""],["verben","δίνω","geben","","",""],["verben","παίρνω","nehmen","","",""],["verben","βρίσκω","finden","","",""],["verben","χάνω","verlieren","","",""],["verben","περιμένω","warten","","",""],["verben","αρχίζω","anfangen","","",""],["verben","τελειώνω","beenden","","",""],["verben","μένω","wohnen, bleiben","","",""],["verben","ζω","leben","","",""],["verben","αγαπάω","lieben","","",""],["verben","μου αρέσει","es gefällt mir","","",""],["verben","σκέφτομαι","denken","","",""],["verben","θυμάμαι","sich erinnern","","",""],["verben","ξεχνάω","vergessen","","",""],["verben","ρωτάω","fragen","","",""],["verben","απαντάω","antworten","","",""],["verben","βοηθάω","helfen","","",""],["verben","χρειάζομαι","brauchen","","",""],["verben","προσπαθώ","versuchen","","",""],["verben","τηλεφωνώ","anrufen","","",""],["verben","ανοίγω","öffnen","","",""],["verben","κλείνω","schließen","","",""],["verben","τρέχω","laufen, rennen","","",""],["verben","περπατάω","zu Fuß gehen","","",""],["verben","κολυμπάω","schwimmen","","",""],["verben","παίζω","spielen","","",""],["verben","γελάω","lachen","","",""],["verben","κλαίω","weinen","","",""],["verben","ταξιδεύω","reisen","","",""],["verben","φεύγω","weggehen","","",""],["verben","φτάνω","ankommen","","",""],["verben","επιστρέφω","zurückkehren","","",""],["verben","γνωρίζω","kennenlernen","","",""],["verben","ετοιμάζω","vorbereiten","","",""],["verben","μαγειρεύω","kochen","","",""],["verben","καθαρίζω","putzen","","",""],["verben","ψάχνω","suchen","","",""],["adjektive","καλός","gut","","",""],["adjektive","κακός","schlecht","","",""],["adjektive","μεγάλος","groß","","",""],["adjektive","μικρός","klein","","",""],["adjektive","νέος","jung, neu","","",""],["adjektive","παλιός","alt","","",""],["adjektive","όμορφος","schön","","",""],["adjektive","άσχημος","hässlich","","",""],["adjektive","ακριβός","teuer","","",""],["adjektive","φτηνός","billig","","",""],["adjektive","εύκολος","leicht","","",""],["adjektive","δύσκολος","schwer","","",""],["adjektive","γρήγορος","schnell","","",""],["adjektive","αργός","langsam","","",""],["adjektive","ζεστός","warm, heiß","","",""],["adjektive","κρύος","kalt","","",""],["adjektive","καθαρός","sauber","","",""],["adjektive","βρώμικος","schmutzig","","",""],["adjektive","γεμάτος","voll","","",""],["adjektive","άδειος","leer","","",""],["adjektive","ανοιχτός","geöffnet","","",""],["adjektive","κλειστός","geschlossen","","",""],["adjektive","χαρούμενος","fröhlich","","",""],["adjektive","λυπημένος","traurig","","",""],["adjektive","κουρασμένος","müde","","",""],["adjektive","πεινασμένος","hungrig","","",""],["adjektive","διψασμένος","durstig","","",""],["adjektive","άρρωστος","krank","","",""],["adjektive","υγιής","gesund","","",""],["adjektive","σημαντικός","wichtig","","",""],["adjektive","ενδιαφέρων","interessant","","",""],["adjektive","ωραίος","nett, schön","","",""],["adjektive","πολύς","viel","","",""],["adjektive","λίγος","wenig","","",""],["adjektive","ίδιος","gleich","","",""],["adjektive","διαφορετικός","verschieden","","",""],["adjektive","έτοιμος","bereit","","",""],["adjektive","ελεύθερος","frei","","",""],["adjektive","κατειλημμένος","besetzt","","",""],["adjektive","μακρύς","lang","","",""],["adjektive","κοντός","kurz","","",""],["adjektive","ψηλός","hoch, groß","","",""],["adjektive","χαμηλός","niedrig","","",""],["adjektive","γλυκός","süß","","",""],["adjektive","αλμυρός","salzig","","",""],["adjektive","πικρός","bitter","","",""]].map(([cat,es,de,ex,exde,form])=>({cat,es,de,ex,exde,form}));
+const KEY='lexeis-v1',DAY=864e5,GAPS=[0,1,3,7,16,35];
+const $=s=>document.querySelector(s),main=$('#main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=(t=Date.now())=>new Date(t).toLocaleDateString('sv');
+let S={words:[],days:{},rev:false,removed:[]};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+let view='Heute',cat='',cur=null,open=false,msg='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Speichern nicht möglich. Bitte exportiere deine Liste.')}};
+function add(list){let n=0;const key=w=>(w.es+'|'+w.de).toLowerCase(),have=new Set(S.words.map(key));
+ for(const w of list){const es=String(w.es||'').trim(),de=String(w.de||'').trim();
+  if(!es||!de||have.has(key({es,de})))continue;have.add(key({es,de}));
+  S.words.push({es,de,cat:String(w.cat||'eigene').trim(),ex:w.ex||'',exde:w.exde||'',form:w.form||'',box:+w.box||0,due:+w.due||0});n++}
+ return n}
+const parse=t=>t.split('\n').map(l=>{const [es,de,cat]=l.split(/\t|;| [-–—=] /);return{es,de,cat}});
+if(add(seed.filter(w=>!S.removed.includes(w.es+'|'+w.de))))save();
+const pool=()=>S.words.filter(w=>!cat||w.cat===cat);
+const NEW=20;
+const due=()=>{const p=pool(),left=cat?p.length:Math.max(0,NEW-((S.fresh||{})[today()]||0));return[...p.filter(w=>w.due&&w.due<=Date.now()),...p.filter(w=>!w.due).slice(0,left)]};
+const sides=w=>S.rev?[w.de,w.es,'de','es']:[w.es,w.de,'es','de'];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function say(t,l){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='es'?'el-GR':'de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function rate(w,g){ // Leitner-System: 0 = falsch, 1 = schwer, 2 = gewusst
+ if(!w.due){S.fresh=S.fresh||{};S.fresh[today()]=(S.fresh[today()]||0)+1}
+ w.box=g===0?0:g===1?Math.max(1,w.box):Math.min(5,w.box+1);
+ w.due=g===0?Date.now():Date.now()+GAPS[w.box]*DAY;
+ S.days[today()]=(S.days[today()]||0)+1;save()}
+function streak(){let n=0,t=Date.now();if(!S.days[today(t)])t-=DAY;while(S.days[today(t)]){n++;t-=DAY}return n}
+let back=[],fwd=[];
+function prev(){if(!back.length)return;if(cur)fwd.push(cur);cur=back.pop();open=false;render()}
+function next(){
+ if(view==='Karten'){if(cur)back.push(cur);if(fwd.length){cur=fwd.pop();open=false;render();return}}const l=view==='Karten'?due():pool();const o=l.filter(w=>w!==cur&&(view!=='Lücke'||gap(w)));cur=shuffle(o.length?o:l.filter(w=>view!=='Lücke'||gap(w)))[0]||null;open=false;msg='';render()}
+function go(v){view=v;cur=null;back=[];fwd=[];['Karten','Quiz','Schreiben','Lücke'].includes(v)?next():render()}
+const gap=w=>{const i=w.form?w.ex.toLowerCase().indexOf(w.form.toLowerCase()):-1;return i<0?'':w.ex.slice(0,i)+'_____'+w.ex.slice(i+w.form.length)};
+const example=w=>w.ex?`<p><span class="es">${esc(w.ex)}</span><small>${esc(w.exde)}</small></p>`:'';
+const speakBtn=(t,l)=>`<button data-say="${esc(t)}" data-l="${l}">Anhören</button>`;
+function render(){
+ $('#nav').innerHTML=['Heute','Karten','Quiz','Schreiben','Liste'].map(v=>`<button data-go="${v}" class="${v===view?'on':''}">${v}</button>`).join('');
+ $('#dir').textContent=S.rev?'Deutsch → Griechisch':'Griechisch → Deutsch';
+ $('#cat').innerHTML='<option value="">Alle Kategorien</option>'+[...new Set(S.words.map(w=>w.cat))].map(c=>`<option ${c===cat?'selected':''}>${esc(c)}</option>`).join('');
+ const p=pool();let h='';
+ if(view==='Heute'){
+  const known=p.filter(w=>w.box>=3).length;
+  h=`<h2>${due().length} Karten sind fällig</h2><p>Ohne Kategorieauswahl kommen pro Tag höchstens 20 neue dazu.</p><button class="on" data-go="Karten">Jetzt lernen</button>
+  <p>${known} von ${p.length} sicher gelernt</p><progress max="${p.length||1}" value="${known}"></progress>
+  <p>Lerntage in Folge: ${streak()}<br>Antworten heute: ${S.days[today()]||0}</p>
+  <h3>Letzte 7 Tage</h3>`+[6,5,4,3,2,1,0].map(i=>{const t=Date.now()-i*DAY,n=S.days[today(t)]||0;return`<div class="row"><span style="width:2.5em">${new Date(t).toLocaleDateString('de',{weekday:'short'})}</span><progress style="flex:1;width:auto" max="50" value="${n}"></progress><span>${n}</span></div>`}).join('');
+ }else if(view==='Liste'){
+  h=`<div class="row"><input id="q" placeholder="Suchen" aria-label="Suchen"></div><p><small>Angezeigt werden höchstens 100 Treffer.</small></p><div id="list"></div>
+  <h3>Begriffe hinzufügen</h3><p>Eine Zeile pro Begriff: <b>Griechisch ; Deutsch ; Kategorie</b></p>
+  <textarea id="bulk" aria-label="Neue Begriffe" placeholder="ο σκύλος ; der Hund ; tiere"></textarea>
+  <div class="row"><button class="on" id="addBtn">Hinzufügen</button><button id="exp">Exportieren</button><label>Datei importieren <input type="file" id="file" accept=".csv,.txt,.json"></label></div><p>${esc(msg)}</p>`;
+ }else if(!cur){
+  h=`<h2>${view==='Karten'?'Für jetzt ist alles gelernt':view==='Lücke'&&pool().length?'Noch keine Beispielsätze in dieser Kategorie':'Keine Begriffe vorhanden'}</h2>${view==='Karten'&&back.length?'<button id="pv">← Zurück</button>':''}<p>Wähle eine andere Kategorie, übe im Quiz oder füge in der Liste neue Begriffe hinzu.</p>`;
+ }else{
+  const [q,a,ql,al]=sides(cur);
+  if(view==='Karten')h=`<button class="flash ${open?al:ql}" id="flip">${esc(open?a:q)}<small>${open?'Wie gut wusstest du es?':'Antippen oder Leertaste zum Umdrehen'}</small></button><div class="row">${speakBtn(open?a:q,open?al:ql)}${open?'<button data-g="0">1 Nochmal</button><button data-g="1">2 Schwer</button><button data-g="2">3 Gewusst</button>':''}</div>${open?example(cur):''}<div class="row"><button id="pv" ${back.length?'':'disabled'}>← Zurück</button><button id="nx">Weiter →</button></div>`;
+  else{
+   h=view==='Lücke'?`<h2 class="es">${esc(gap(cur))}</h2><p>${esc(cur.exde)}</p>`:`<h2 class="${ql}">${esc(q)}</h2>${speakBtn(q,ql)}`;
+   if(view==='Quiz'){
+    if(!cur.opts||cur.dir!==S.rev){const others=shuffle([...new Set(S.words.filter(w=>w.cat===cur.cat).map(w=>sides(w)[1]).filter(x=>x!==a))]).slice(0,3);Object.defineProperties(cur,{opts:{value:shuffle([a,...others]),writable:true,configurable:true},dir:{value:S.rev,writable:true,configurable:true}})}
+    h+=cur.opts.map(o=>`<div class="row"><button style="flex:1" data-a="${esc(o)}" ${msg?'disabled':''}>${esc(o)}</button></div>`).join('');
+   }else h+=`<div class="row"><input id="ans" aria-label="Antwort" placeholder="${view==='Lücke'?'Fehlendes Wort':'Übersetzung eintippen'}" autocomplete="off" ${msg?'disabled':''}><button id="check" ${msg?'disabled':''}>Prüfen</button></div>`;
+   h+=msg?`<p><b>${esc(msg)}</b></p>${example(cur)}${speakBtn(cur.ex||cur.es,'es')} <button class="on" id="nx">Weiter</button>`:'';
+  }
+ }
+ main.innerHTML=h;
+ if(view==='Liste')list('');
+ if(view==='Schreiben'&&!msg)$('#ans')?.focus();
+}
+function list(q){q=q.toLowerCase();$('#list').innerHTML=pool().filter(w=>(w.es+' '+w.de).toLowerCase().includes(q)).slice(0,100).map(w=>`<div class="item"><span class="es">${esc(w.es)}</span><span class="en">${esc(w.de)}<small>${esc(w.cat)}, Stufe ${w.box}/5</small></span><button data-say="${esc(w.es)}" data-l="es" aria-label="Anhören">🔊</button><button data-del="${S.words.indexOf(w)}" aria-label="Löschen">✕</button></div>`).join('')}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f¿?¡!.,'’]/g,'').trim();
+function answer(x){const a=view==='Lücke'?cur.form:sides(cur)[1];
+ const bare=s=>norm(s).replace(/^(ο|η|το|οι|τα|der|die|das) /,'');
+ const ok=view==='Quiz'?x===a:[a,...a.split(/[,\/;]/)].some(v=>bare(v)===bare(x));
+ rate(cur,ok?2:0);msg=ok?'Richtig: '+a:'Nicht ganz. Richtig ist: '+a;render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);
+ else if(d.say)say(d.say,d.l);
+ else if(b.id==='flip'){open=!open;render()}
+ else if(d.g){rate(cur,+d.g);next()}
+ else if(d.a!==undefined)answer(d.a);
+ else if(b.id==='check')answer($('#ans').value);
+ else if(b.id==='nx')next();
+ else if(b.id==='pv')prev();
+ else if(b.id==='dir'){S.rev=!S.rev;save();go(view)}
+ else if(d.del){if(confirm('Begriff löschen?')){const [w]=S.words.splice(+d.del,1);S.removed.push(w.es+'|'+w.de);save();render()}}
+ else if(b.id==='addBtn'){msg=add(parse($('#bulk').value))+' Begriffe hinzugefügt';save();render()}
+ else if(b.id==='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S.words,null,1)],{type:'application/json'}));l.download='words.json';l.click()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q')list(e.target.value)});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='cat'){cat=e.target.value;go(view)}
+ if(e.target.id==='file'&&e.target.files[0]){const f=e.target.files[0];try{const t=await f.text();msg=add(f.name.endsWith('.json')?JSON.parse(t):parse(t))+' Begriffe importiert';save()}catch(x){msg='Datei nicht lesbar. Nutze CSV mit Semikolon oder exportiertes JSON.'}render()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='ans'&&e.key==='Enter')answer(e.target.value);
+ if(view!=='Karten'||e.target.matches('input,textarea,select'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();if(cur)next();return}
+ if(e.key==='ArrowLeft'){e.preventDefault();prev();return}
+ if(!cur)return;
+ if(e.code==='Space'){e.preventDefault();open=!open;render()}
+ else if(open&&['1','2','3'].includes(e.key)){rate(cur,e.key-1);next()}
+});
+render();
+// Optionale words.json im Repository erweitert den Wortschatz
+fetch('words.json').then(r=>r.ok?r.json():[]).then(l=>{if(add(l.filter(w=>!S.removed.includes(w.es+'|'+w.de)))){save();render()}}).catch(()=>{});
+</script>
+</body>
+</html>
