@@ -36,6 +36,7 @@ small{display:block;color:var(--mute);font-size:.9rem;font-weight:600}
 progress{width:100%;height:14px;accent-color:var(--acc)}
 h2,h3{margin:.8em 0 .4em}
 @media(max-width:480px){.item{grid-template-columns:1fr auto auto}.item span:nth-child(2){grid-column:1/-1;order:3}}
+main{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -72,7 +73,15 @@ const NEW=20;
 const due=()=>{const p=pool(),left=cat?p.length:Math.max(0,NEW-((S.fresh||{})[today()]||0));return[...p.filter(w=>w.due&&w.due<=Date.now()),...p.filter(w=>!w.due).slice(0,left)]};
 const sides=w=>S.rev?[w.de,w.es,'de','es']:[w.es,w.de,'es','de'];
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-function say(t,l){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='es'?'el-GR':'de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
+let voices=[];
+const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
+if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
+function bestVoice(lang){const p=lang.slice(0,2).toLowerCase();let best=null,top=-1;
+ for(const v of voices){if(v.lang.slice(0,2).toLowerCase()!==p)continue;
+  const s=(/natural|neural|online|premium|enhanced|siri/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(v.lang.replace('_','-').toLowerCase()===lang.toLowerCase()?1:0);
+  if(s>top){top=s;best=v}}
+ return best}
+function say(t,l){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=l==='es'?'el-GR':'de-DE';const bv=bestVoice(u.lang);if(bv)u.voice=bv;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}
 function rate(w,g){ // Leitner-System: 0 = falsch, 1 = schwer, 2 = gewusst
  if(!w.due){S.fresh=S.fresh||{};S.fresh[today()]=(S.fresh[today()]||0)+1}
  w.box=g===0?0:g===1?Math.max(1,w.box):Math.min(5,w.box+1);
@@ -107,7 +116,7 @@ function render(){
   h=`<h2>${view==='Karten'?'Für jetzt ist alles gelernt':view==='Lücke'&&pool().length?'Noch keine Beispielsätze in dieser Kategorie':'Keine Begriffe vorhanden'}</h2>${view==='Karten'&&back.length?'<button id="pv">← Zurück</button>':''}<p>Wähle eine andere Kategorie, übe im Quiz oder füge in der Liste neue Begriffe hinzu.</p>`;
  }else{
   const [q,a,ql,al]=sides(cur);
-  if(view==='Karten')h=`<button class="flash ${open?al:ql}" id="flip">${esc(open?a:q)}<small>${open?'Wie gut wusstest du es?':'Antippen oder Leertaste zum Umdrehen'}</small></button><div class="row">${speakBtn(open?a:q,open?al:ql)}${open?'<button data-g="0">1 Nochmal</button><button data-g="1">2 Schwer</button><button data-g="2">3 Gewusst</button>':''}</div>${open?example(cur):''}<div class="row"><button id="pv" ${back.length?'':'disabled'}>← Zurück</button><button id="nx">Weiter →</button></div>`;
+  if(view==='Karten')h=`<button class="flash ${open?al:ql}" id="flip">${esc(open?a:q)}<small>${open?'Wie gut wusstest du es?':'Antippen zum Umdrehen · Wischen oder Pfeiltasten zum Blättern'}</small></button><div class="row">${speakBtn(open?a:q,open?al:ql)}${open?'<button data-g="0">1 Nochmal</button><button data-g="1">2 Schwer</button><button data-g="2">3 Gewusst</button>':''}</div>${open?example(cur):''}<div class="row"><button id="pv" ${back.length?'':'disabled'}>← Zurück</button><button id="nx">Weiter →</button></div>`;
   else{
    h=view==='Lücke'?`<h2 class="es">${esc(gap(cur))}</h2><p>${esc(cur.exde)}</p>`:`<h2 class="${ql}">${esc(q)}</h2>${speakBtn(q,ql)}`;
    if(view==='Quiz'){
@@ -155,6 +164,12 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();open=!open;render()}
  else if(open&&['1','2','3'].includes(e.key)){rate(cur,e.key-1);next()}
 });
+let tx=0,ty=0;
+if(main.addEventListener){
+main.addEventListener('touchstart',e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY},{passive:true});
+main.addEventListener('touchend',e=>{if(view!=='Karten')return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ if(dx<0){if(cur)next()}else prev()},{passive:true})}
 render();
 // Optionale words.json im Repository erweitert den Wortschatz
 fetch('words.json').then(r=>r.ok?r.json():[]).then(l=>{if(add(l.filter(w=>!S.removed.includes(w.es+'|'+w.de)))){save();render()}}).catch(()=>{});
