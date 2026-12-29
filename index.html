@@ -70,6 +70,14 @@ main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
  nav button.on{border-top-color:var(--acc)}
 }
 @media(max-width:360px){nav button{padding:6px 4px;font-size:12px}}
+
+/* Karte darf nie breiter als der Bildschirm sein */
+html,body{max-width:100%;overflow-x:hidden}
+main,header{width:100%;min-width:0}
+main>*{min-width:0;max-width:100%}
+button{-webkit-appearance:none;appearance:none;max-width:100%}
+.flash{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;hyphens:auto;overflow:hidden}
+.flash small{white-space:normal}
 </style>
 </head>
 <body>
